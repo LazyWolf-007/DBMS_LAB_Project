@@ -1,0 +1,94 @@
+{% extends 'base.html' %}
+{% block content %}
+<section class="grid stats-grid">
+    <div class="card stat-card blue">
+        <div class="stat-icon"><i class="fa-solid fa-box"></i></div>
+        <div class="stat-info">
+            <div class="stat-title">Pending Orders</div>
+            <div id="stat-pending-orders" class="stat-value">-</div>
+        </div>
+    </div>
+    <div class="card stat-card green">
+        <div class="stat-icon"><i class="fa-solid fa-check-double"></i></div>
+        <div class="stat-info">
+            <div class="stat-title">Completed Routes Today</div>
+            <div id="stat-completed-routes" class="stat-value">-</div>
+        </div>
+    </div>
+    <div class="card stat-card orange">
+        <div class="stat-icon"><i class="fa-solid fa-user-check"></i></div>
+        <div class="stat-info">
+            <div class="stat-title">Active Drivers</div>
+            <div id="stat-active-drivers" class="stat-value">-</div>
+        </div>
+    </div>
+    <div class="card stat-card purple">
+        <div class="stat-icon"><i class="fa-solid fa-road"></i></div>
+        <div class="stat-info">
+            <div class="stat-title">Total Distance Today</div>
+            <div id="stat-distance-today" class="stat-value">-</div>
+        </div>
+    </div>
+    <div id="stats-loading" class="loading hidden"></div>
+    <div id="stats-error" class="error hidden"></div>
+    
+    <div class="card chart-card">
+        <div class="card-header">
+            <h3>Order Status Distribution</h3>
+        </div>
+        <div class="card-body">
+            <canvas id="orderStatusChart" height="120"></canvas>
+        </div>
+    </div>
+    
+    <div class="card table-card">
+        <div class="card-header">
+            <h3>Recent Orders</h3>
+        </div>
+        <div class="card-body">
+            <table class="table" id="recent-orders-table">
+                <thead>
+                    <tr>
+                        <th>Order #</th>
+                        <th>Customer</th>
+                        <th>Status</th>
+                        <th>Priority</th>
+                        <th>Expected</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+            <div id="recent-orders-loading" class="loading hidden"></div>
+            <div id="recent-orders-error" class="error hidden"></div>
+        </div>
+    </div>
+
+    <div class="card table-card">
+        <div class="card-header">
+            <h3>Top Drivers</h3>
+        </div>
+        <div class="card-body">
+            <table class="table" id="top-drivers-table">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Driver</th>
+                        <th>Deliveries</th>
+                        <th>Distance (km)</th>
+                        <th>Rating</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+            <div id="top-drivers-loading" class="loading hidden"></div>
+            <div id="top-drivers-error" class="error hidden"></div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/dashboard.js"></script>
+{% endblock %}
+
+

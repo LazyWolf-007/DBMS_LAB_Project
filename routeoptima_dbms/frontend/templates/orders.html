@@ -1,0 +1,204 @@
+{% extends 'base.html' %}
+{% block content %}
+<section class="card">
+  <div class="card-header" style="display:flex;align-items:center;justify-content:space-between">
+    <h3>Orders</h3>
+    <button class="btn primary" onclick="openOrderModal()"><i class="fa-solid fa-plus"></i> Add New Order</button>
+  </div>
+  <div class="card-body">
+    <div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:12px">
+      <select id="order-status-filter" class="btn">
+        <option value="all">All Status</option>
+        <option value="pending">Pending</option>
+        <option value="assigned">Assigned</option>
+        <option value="delivered">Delivered</option>
+        <option value="failed">Failed</option>
+      </select>
+      <select id="order-priority-filter" class="btn">
+        <option value="all">All Priority</option>
+        <option value="low">Low</option>
+        <option value="normal">Normal</option>
+        <option value="high">High</option>
+        <option value="urgent">Urgent</option>
+      </select>
+    </div>
+    <table class="table" id="orders-table">
+      <thead>
+        <tr>
+          <th>Order #</th>
+          <th>Customer</th>
+          <th>Location</th>
+          <th>Weight</th>
+          <th>Status</th>
+          <th>Priority</th>
+          <th>Expected</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+    <div id="orders-loading" class="loading hidden"></div>
+    <div id="orders-error" class="error hidden"></div>
+  </div>
+</section>
+
+<div id="order-modal" class="modal hidden">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h3>Create New Order</h3>
+      <button class="btn" onclick="closeOrderModal()"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="modal-body">
+      <form id="order-form">
+        <div class="form-grid">
+          <div>
+            <label>Customer Name</label>
+            <input name="customer_name" required />
+          </div>
+          <div>
+            <label>Phone</label>
+            <input name="customer_phone" required />
+          </div>
+          <div>
+            <label>Email</label>
+            <input name="customer_email" type="email" />
+          </div>
+          <div>
+            <label>Delivery Location</label>
+            <select name="delivery_location_id" id="order-location" required></select>
+          </div>
+          <div class="full">
+            <label>Delivery Address</label>
+            <input name="delivery_address" required />
+          </div>
+          <div>
+            <label>Weight (kg)</label>
+            <input name="order_weight_kg" type="number" step="0.01" required />
+          </div>
+          <div>
+            <label>Volume (m³)</label>
+            <input name="order_volume_cubic_meters" type="number" step="0.01" />
+          </div>
+          <div>
+            <label>Packages</label>
+            <input name="package_count" type="number" value="1" />
+          </div>
+          <div>
+            <label>Priority</label>
+            <select name="priority">
+              <option value="normal">Normal</option>
+              <option value="low">Low</option>
+              <option value="high">High</option>
+              <option value="urgent">Urgent</option>
+            </select>
+          </div>
+          <div>
+            <label>Expected Date</label>
+            <input name="expected_delivery_date" type="date" required />
+          </div>
+          <div class="full">
+            <label>Special Instructions</label>
+            <textarea name="special_instructions"></textarea>
+          </div>
+        </div>
+        <div style="margin-top:12px;display:flex;gap:8px;justify-content:flex-end">
+          <button type="button" class="btn" onclick="closeOrderModal()">Cancel</button>
+          <button type="submit" class="btn success">Create Order</button>
+        </div>
+      </form>
+    </div>
+  </div>
+  <div class="modal-overlay" onclick="closeOrderModal()"></div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+let ordersAll = [];
+
+document.addEventListener('DOMContentLoaded', async function(){
+  await loadOrders();
+  document.getElementById('order-status-filter').addEventListener('change', filterOrders);
+  document.getElementById('order-priority-filter').addEventListener('change', filterOrders);
+  document.getElementById('order-form').addEventListener('submit', handleCreateOrder);
+  await loadOrderLocations();
+});
+
+async function loadOrders(){
+  setLoading('orders-loading', true);
+  try{
+    ordersAll = await API.orders.getPending();
+    renderOrders(ordersAll);
+  }catch(e){ const el=document.getElementById('orders-error'); el.textContent=e.message; el.classList.remove('hidden'); }
+  finally{ setLoading('orders-loading', false); }
+}
+
+function renderOrders(list){
+  const tbody=document.querySelector('#orders-table tbody');
+  tbody.innerHTML='';
+  list.forEach(o=>{
+    const tr=document.createElement('tr');
+    tr.innerHTML=`
+      <td>${o.order_number||'-'}</td>
+      <td>${o.customer_name}</td>
+      <td>${o.delivery_location||'-'}</td>
+      <td>${o.order_weight_kg??'-'}</td>
+      <td><span class="badge ${badgeClass(o.order_status)}">${o.order_status}</span></td>
+      <td>${o.priority}</td>
+      <td>${formatDate(o.expected_delivery_date)}</td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+function filterOrders(){
+  const s=document.getElementById('order-status-filter').value;
+  const p=document.getElementById('order-priority-filter').value;
+  const filtered=ordersAll.filter(o=>
+    (s==='all'||(o.order_status||'').toLowerCase()===s) && (p==='all'||(o.priority||'').toLowerCase()===p)
+  );
+  renderOrders(filtered);
+}
+
+function openOrderModal(){ document.getElementById('order-modal').classList.remove('hidden'); }
+function closeOrderModal(){ document.getElementById('order-modal').classList.add('hidden'); }
+
+async function loadOrderLocations(){
+  const locs = await apiCall('/api/locations');
+  const sel=document.getElementById('order-location');
+  sel.innerHTML='';
+  locs.forEach(l=>{
+    const opt=document.createElement('option');
+    opt.value=l.location_id; opt.textContent=`${l.location_name} (${l.city})`;
+    sel.appendChild(opt);
+  });
+}
+
+async function handleCreateOrder(e){
+  e.preventDefault();
+  const fd=new FormData(e.target);
+  const data=Object.fromEntries(fd.entries());
+  data.package_count = parseInt(data.package_count||'1',10);
+  data.order_weight_kg = parseFloat(data.order_weight_kg||'0');
+  data.order_volume_cubic_meters = data.order_volume_cubic_meters ? parseFloat(data.order_volume_cubic_meters) : null;
+  data.order_number = `O${Date.now()}`;
+  try{
+    await API.orders.create(data);
+    showToast('Order created','success');
+    closeOrderModal();
+    await loadOrders();
+  }catch(err){ showToast('Failed: '+err.message,'error'); }
+}
+
+function badgeClass(status){
+  switch((status||'').toLowerCase()){
+    case 'pending': return 'pending';
+    case 'assigned': return 'in-progress';
+    case 'delivered': return 'completed';
+    case 'failed': return 'failed';
+    default: return 'pending';
+  }
+}
+</script>
+{% endblock %}
+
+

@@ -1,0 +1,114 @@
+{% extends 'base.html' %}
+{% block content %}
+<section class="card">
+  <div class="card-header" style="display:flex;align-items:center;justify-content:space-between">
+    <h3>Routes</h3>
+    <button class="btn primary" onclick="showAssignModal()"><i class="fa-solid fa-plus"></i> Assign New Route</button>
+  </div>
+  <div class="card-body">
+    <div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:12px">
+      <select id="route-status-filter" class="btn">
+        <option value="all">All Status</option>
+        <option value="planned">Planned</option>
+        <option value="assigned">Assigned</option>
+        <option value="in_progress">In Progress</option>
+        <option value="completed">Completed</option>
+      </select>
+      <input id="route-date-filter" class="btn" type="date" />
+    </div>
+    <table class="table" id="routes-table">
+      <thead>
+        <tr>
+          <th>Code</th>
+          <th>Driver</th>
+          <th>Vehicle</th>
+          <th>Date</th>
+          <th>Stops</th>
+          <th>Distance</th>
+          <th>Status</th>
+          <th>Algorithm</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+    <div id="routes-loading" class="loading hidden"></div>
+    <div id="routes-error" class="error hidden"></div>
+  </div>
+</section>
+
+<div id="assign-modal" class="modal hidden">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h3>Assign Route</h3>
+      <button class="btn" onclick="closeAssignModal()"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="modal-body">
+      <form id="assign-route-form">
+        <div class="form-grid">
+          <div>
+            <label>Driver</label>
+            <select id="assign-driver" name="driver_id" required></select>
+          </div>
+          <div>
+            <label>Vehicle</label>
+            <select id="assign-vehicle" name="vehicle_id" required></select>
+          </div>
+          <div>
+            <label>Route Date</label>
+            <input type="date" id="assign-date" name="route_date" required />
+          </div>
+          <div>
+            <label>Start Location (Warehouse)</label>
+            <select id="assign-start-location" name="start_location_id" required></select>
+          </div>
+          <div class="full">
+            <label>Algorithm</label>
+            <div style="display:flex;gap:12px;flex-wrap:wrap">
+              <label><input type="radio" name="algorithm" value="greedy" checked /> Greedy (Fastest)</label>
+              <label><input type="radio" name="algorithm" value="balanced_load" /> Balanced Load</label>
+              <label><input type="radio" name="algorithm" value="shortest_distance" /> Shortest Distance</label>
+            </div>
+          </div>
+        </div>
+        <div style="margin-top:12px;display:flex;gap:8px;justify-content:flex-end">
+          <button type="button" class="btn" onclick="closeAssignModal()">Cancel</button>
+          <button type="submit" class="btn success">Assign Route</button>
+        </div>
+      </form>
+    </div>
+  </div>
+  <div class="modal-overlay" onclick="closeAssignModal()"></div>
+</div>
+
+<div id="route-detail-modal" class="modal hidden">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h3 id="route-detail-title">Route Detail</h3>
+      <button class="btn" onclick="closeRouteDetail()"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="modal-body">
+      <div id="route-detail-info" style="margin-bottom:10px"></div>
+      <table class="table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Location</th>
+            <th>Dist (km)</th>
+            <th>ETA (mins)</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody id="route-detail-stops"></tbody>
+      </table>
+    </div>
+  </div>
+  <div class="modal-overlay" onclick="closeRouteDetail()"></div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/routes.js"></script>
+{% endblock %}
+
+

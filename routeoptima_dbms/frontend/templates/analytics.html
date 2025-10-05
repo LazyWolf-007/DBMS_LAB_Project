@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+{% block content %}
+<section class="grid" style="grid-template-columns:1fr;gap:16px">
+  <div class="card">
+    <div class="card-header" style="display:flex;align-items:center;justify-content:space-between">
+      <h3>Algorithm Comparison</h3>
+      <button class="btn primary" onclick="runComparison()"><i class="fa-solid fa-flask"></i> Run Comparison Test</button>
+    </div>
+    <div class="card-body">
+      <div id="comparison-status" class="loading hidden" style="margin-bottom:10px"></div>
+      <table class="table" id="comparison-table">
+        <thead>
+          <tr>
+            <th>Algorithm</th>
+            <th>Total Distance</th>
+            <th>Avg Distance/Route</th>
+            <th>Exec Time (ms)</th>
+            <th>Fairness</th>
+            <th>Load Balance</th>
+            <th>Best For</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="grid" style="grid-template-columns:1fr 1fr;gap:16px">
+    <div class="card">
+      <div class="card-header"><h3>Distance Comparison</h3></div>
+      <div class="card-body"><canvas id="distanceChart" height="160"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-header"><h3>Fairness Scores</h3></div>
+      <div class="card-body"><canvas id="fairnessChart" height="160"></canvas></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header"><h3>Driver Performance</h3></div>
+    <div class="card-body">
+      <table class="table" id="driver-perf-table">
+        <thead>
+          <tr>
+            <th>Driver</th>
+            <th>Total Distance</th>
+            <th>Deliveries</th>
+            <th>Success %</th>
+            <th>Efficiency Score</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/charts.js"></script>
+<script src="/static/js/analytics.js"></script>
+{% endblock %}
+
+

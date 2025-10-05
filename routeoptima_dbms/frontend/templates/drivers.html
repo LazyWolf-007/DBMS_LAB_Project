@@ -1,0 +1,118 @@
+{% extends 'base.html' %}
+{% block content %}
+<section class="card">
+  <div class="card-header">
+    <h3>Drivers</h3>
+  </div>
+  <div class="card-body">
+    <div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:12px">
+      <select id="driver-status-filter" class="btn">
+        <option value="all">All</option>
+        <option value="active">Active</option>
+        <option value="on_leave">On Leave</option>
+        <option value="inactive">Inactive</option>
+      </select>
+      <input id="driver-search" class="btn" placeholder="Search by name" />
+    </div>
+    <table class="table" id="drivers-table">
+      <thead>
+        <tr>
+          <th>Code</th>
+          <th>Name</th>
+          <th>Phone</th>
+          <th>Status</th>
+          <th>Rating</th>
+          <th>Total Deliveries</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+    <div id="drivers-loading" class="loading hidden"></div>
+    <div id="drivers-error" class="error hidden"></div>
+  </div>
+</section>
+
+<div id="driver-modal" class="modal hidden">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h3 id="driver-modal-title">Driver Details</h3>
+      <button class="btn" onclick="closeDriverModal()"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="modal-body">
+      <div id="driver-metrics">Loading...</div>
+      <canvas id="driverPerformanceChart" height="140"></canvas>
+    </div>
+  </div>
+  <div class="modal-overlay" onclick="closeDriverModal()"></div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+let allDrivers = [];
+
+document.addEventListener('DOMContentLoaded', async function(){
+  await loadDriversPage();
+  document.getElementById('driver-status-filter').addEventListener('change', filterDrivers);
+  document.getElementById('driver-search').addEventListener('input', filterDrivers);
+});
+
+async function loadDriversPage(){
+  setLoading('drivers-loading', true);
+  try{
+    allDrivers = await API.drivers.getAll();
+    renderDrivers(allDrivers);
+  }catch(e){
+    const el=document.getElementById('drivers-error'); el.textContent=e.message; el.classList.remove('hidden');
+  }finally{ setLoading('drivers-loading', false); }
+}
+
+function renderDrivers(list){
+  const tbody=document.querySelector('#drivers-table tbody');
+  tbody.innerHTML='';
+  list.forEach(d=>{
+    const tr=document.createElement('tr');
+    tr.innerHTML=`
+      <td>${d.driver_code}</td>
+      <td>${d.first_name} ${d.last_name}</td>
+      <td>${d.phone||''}</td>
+      <td><span class="badge ${badgeClass(d.employment_status)}">${d.employment_status}</span></td>
+      <td>${d.rating ?? '-'}</td>
+      <td>${d.total_deliveries ?? 0}</td>
+    `;
+    tr.addEventListener('click', ()=> openDriverModal(d));
+    tbody.appendChild(tr);
+  });
+}
+
+function filterDrivers(){
+  const st=document.getElementById('driver-status-filter').value;
+  const q=(document.getElementById('driver-search').value||'').toLowerCase();
+  const filtered=allDrivers.filter(d=>{
+    const matchesStatus = st==='all' || (d.employment_status||'').toLowerCase()===st;
+    const name=(d.first_name+' '+d.last_name).toLowerCase();
+    const matchesQuery = !q || name.includes(q);
+    return matchesStatus && matchesQuery;
+  });
+  renderDrivers(filtered);
+}
+
+function openDriverModal(d){
+  document.getElementById('driver-modal-title').textContent = `${d.first_name} ${d.last_name}`;
+  document.getElementById('driver-metrics').textContent = `Rating: ${d.rating??'-'} • Deliveries: ${d.total_deliveries??0}`;
+  document.getElementById('driver-modal').classList.remove('hidden');
+}
+function closeDriverModal(){ document.getElementById('driver-modal').classList.add('hidden'); }
+
+function badgeClass(status){
+  switch((status||'').toLowerCase()){
+    case 'active': return 'completed';
+    case 'on_leave': return 'in-progress';
+    case 'inactive': return 'failed';
+    default: return 'pending';
+  }
+}
+</script>
+{% endblock %}
+
+

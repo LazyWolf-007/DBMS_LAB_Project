@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>RouteOptima</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha512-pEMX5S7H9z8Jb1HkJmWrF9+0ZcTQ8L7v0nW2a1V8b0G6c7b9dDkq2V4pPZ4B+v7j9M1u2o0FZB6nYwqf0z5p7g==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <link rel="stylesheet" href="/static/css/main.css" />
+    <link rel="stylesheet" href="/static/css/dashboard.css" />
+    <link rel="stylesheet" href="/static/css/tables.css" />
+    {% block head_extra %}{% endblock %}
+</head>
+<body>
+    <header class="navbar">
+        <div class="nav-brand">
+            <i class="fa-solid fa-route"></i>
+            <span>RouteOptima</span>
+        </div>
+        <nav class="nav-links">
+            <a href="/" class="nav-link {% if request.path=='/' %}active{% endif %}"><i class="fa-solid fa-gauge"></i> Dashboard</a>
+            <a href="/drivers" class="nav-link {% if request.path.startswith('/drivers') %}active{% endif %}"><i class="fa-solid fa-id-card"></i> Drivers</a>
+            <a href="/orders" class="nav-link {% if request.path.startswith('/orders') %}active{% endif %}"><i class="fa-solid fa-box"></i> Orders</a>
+            <a href="/routes" class="nav-link {% if request.path.startswith('/routes') %}active{% endif %}"><i class="fa-solid fa-truck-fast"></i> Routes</a>
+            <a href="/analytics" class="nav-link {% if request.path.startswith('/analytics') %}active{% endif %}"><i class="fa-solid fa-chart-line"></i> Analytics</a>
+        </nav>
+    </header>
+
+    <main class="container">
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="footer">
+        <div>RouteOptima • DBMS Lab • PostgreSQL + Flask + Chart.js</div>
+    </footer>
+
+    <div id="toast" class="toast hidden"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <script src="/static/js/main.js"></script>
+    <script src="/static/js/api.js"></script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>
+
+

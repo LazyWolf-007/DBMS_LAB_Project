@@ -1,0 +1,5 @@
+.chart-card{grid-column:span 2}
+.table-card{grid-column:span 2}
+@media(max-width:900px){.chart-card,.table-card{grid-column:span 1}}
+
+
