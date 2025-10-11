@@ -184,6 +184,49 @@ def create_app() -> Flask:
             logger.exception("top drivers error: %s", exc)
             return jsonify({"error": str(exc)}), 500
 
+    @app.post("/api/drivers")
+    def api_drivers_create():
+        try:
+            payload = request.get_json(force=True)
+            
+            # Generate driver code
+            driver_code_row = db.execute_query_one("SELECT NEXTVAL('seq_driver_code') AS code")
+            driver_code = f"DRV{driver_code_row['code']}"
+            
+            sql = """
+                INSERT INTO drivers (
+                    driver_code, first_name, last_name, email, phone, license_number,
+                    license_expiry_date, date_of_birth, hire_date, employment_status,
+                    base_location_id, years_of_experience, emergency_contact_name,
+                    emergency_contact_phone
+                ) VALUES (
+                    %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s
+                ) RETURNING driver_id, driver_code
+            """
+            
+            params = (
+                driver_code,
+                payload.get("first_name"),
+                payload.get("last_name"),
+                payload.get("email"),
+                payload.get("phone"),
+                payload.get("license_number"),
+                payload.get("license_expiry_date"),
+                payload.get("date_of_birth"),
+                payload.get("hire_date") or date.today(),
+                payload.get("employment_status", "active"),
+                payload.get("base_location_id"),
+                payload.get("years_of_experience", 0),
+                payload.get("emergency_contact_name"),
+                payload.get("emergency_contact_phone")
+            )
+            
+            row = db.execute_query_one(sql, params)
+            return jsonify({"message": "Driver created", **row}), 201
+        except Exception as exc:
+            logger.exception("create driver error: %s", exc)
+            return jsonify({"error": str(exc)}), 500
+
     # API: Vehicles
     @app.get("/api/vehicles")
     def api_vehicles_all():

@@ -5,7 +5,8 @@ const API = {
   },
   drivers: {
     getAll: () => apiCall('/api/drivers'),
-    getTop: (limit) => apiCall(`/api/drivers/top?limit=${limit}`)
+    getTop: (limit) => apiCall(`/api/drivers/top?limit=${limit}`),
+    create: (data) => apiCall('/api/drivers', 'POST', data)
   },
   orders: {
     getPending: () => apiCall('/api/orders/pending'),
@@ -22,5 +23,3 @@ const API = {
 };
 
 window.API = API;
-
-

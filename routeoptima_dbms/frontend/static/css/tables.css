@@ -2,10 +2,10 @@
 .table thead th:hover{color:#fff}
 .filters{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:12px}
 
-.modal{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+.modal{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:20px}
 .modal.hidden{display:none}
 .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.5)}
-.modal-content{position:relative;z-index:10;background:#0f1528;border:1px solid #1f2937;border-radius:12px;min-width:320px;max-width:720px;width:92%;box-shadow:0 20px 40px rgba(0,0,0,.5)}
+.modal-content{position:relative;z-index:60;background:#0f1528;border:1px solid #1f2937;border-radius:12px;width:92%;max-width:720px;max-height:90vh;overflow-y:auto;box-shadow:0 20px 40px rgba(0,0,0,.5)}
 .modal-header{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-bottom:1px solid #1f2937}
 .modal-body{padding:14px}
 
@@ -13,5 +13,3 @@
 .form-grid .full{grid-column:span 2}
 label{display:block;font-size:12px;color:#94a3b8;margin-bottom:6px}
 input,select,textarea{width:100%;padding:10px 12px;border-radius:8px;border:1px solid #1f2937;background:#0b1222;color:#e5e7eb}
-
-
