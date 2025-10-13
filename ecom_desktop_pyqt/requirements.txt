@@ -1,0 +1,7 @@
+PyQt5==5.15.10
+PyQt5-stubs==5.15.6
+sqlalchemy==2.0.30
+psycopg2-binary==2.9.9
+pydantic[email]==2.7.1
+python-dotenv==1.0.1
+passlib[bcrypt]==2024.1

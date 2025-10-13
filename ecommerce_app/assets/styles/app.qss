@@ -1,0 +1,54 @@
+QWidget {
+    background-color: #F5F5F5;
+    font-family: Arial, sans-serif;
+    font-size: 14px;
+}
+
+QPushButton {
+    background-color: #4CAF50;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    padding: 10px 20px;
+}
+
+QPushButton:hover {
+    background-color: #45a049;
+}
+
+QPushButton:pressed {
+    background-color: #3e8e41;
+}
+
+QLineEdit {
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    padding: 8px;
+    background-color: white;
+}
+
+QLineEdit:focus {
+    border: 1px solid #2196F3;
+}
+
+QTableWidget {
+    background-color: white;
+    border: 1px solid #ddd;
+    gridline-color: #ddd;
+}
+
+QHeaderView::section {
+    background-color: #e0e0e0;
+    padding: 6px;
+    border: 1px solid #ddd;
+    font-weight: bold;
+}
+
+QTabWidget::pane {
+    border: 1px solid #ddd;
+}
+
+QMessageBox {
+    background-color: #fff;
+    border: 1px solid #ddd;
+}
